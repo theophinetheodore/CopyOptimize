@@ -2,6 +2,7 @@
 # coding=utf-8
 
 import inkex
+from lxml import etree
 import scour
 from scour.scour import scourString, parse_args
 
@@ -15,7 +16,7 @@ class CopyOptimize(inkex.Effect):
         width = self.document.getroot().get('width')
         height = self.document.getroot().get('height')
         viewbox = self.document.getroot().get('viewBox')
-        defs = self.document.getroot().defs.tostring().decode()
+        defs = etree.tostring(self.document.getroot().defs, encoding='unicode', with_tail=False)
 
         return f'<svg width="{width}" height="{height}" viewBox="{viewbox}" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">' + defs
                 
@@ -26,7 +27,7 @@ class CopyOptimize(inkex.Effect):
             raise inkex.AbortExtension("None selected.")
         else:
             for elem in self.svg.selection:
-                elements.append(elem.tostring().decode())
+                elements.append(etree.tostring(elem, encoding='unicode', with_tail=False))
 
         svg_string = self.template() + ' '.join(elements[::-1]) + "</svg>"
         inkex.utils.debug(scourString(svg_string, options))
